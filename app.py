@@ -4,17 +4,19 @@ import math
 
 # Configuración inicial de la página
 st.set_page_config(
-    page_title="Cotizador Solar Fotovoltaico",
+    page_title="GigaSolectric | Cotizador Solar",
     page_icon="☀️",
     layout="wide"
 )
 
-# --- TÍTULO PRINCIPAL ---
-st.title("☀️ Cotizador Solar Fotovoltaico")
-st.markdown("Herramienta rápida para dimensionamiento y presupuesto **On-Grid (ESSA)** y **Off-Grid**.")
+# --- ENCABEZADO / MARCA ---
+st.title("☀️ GigaSolectric")
+st.markdown("### Cotizador de Sistemas Solares Fotovoltaicos")
+st.markdown("Herramienta de dimensionamiento y presupuesto **On-Grid (ESSA)** y **Off-Grid**.")
 st.divider()
 
 # --- BARRA LATERAL: CONFIGURACIÓN DE PRECIOS UNITARIOS (COP) ---
+st.sidebar.markdown("## ⚡ GigaSolectric")
 st.sidebar.header("⚙️ Ajuste de Precios (COP)")
 st.sidebar.markdown("Modifica estos valores si tus proveedores cambian de precio:")
 
@@ -186,3 +188,7 @@ else:
     st.divider()
     st.subheader("4. Tabla Resumen para el Cliente")
     st.table(pd.DataFrame(filas_comparativa))
+
+# --- PIE DE PÁGINA ---
+st.divider()
+st.caption("© GigaSolectric — Soluciones en Energía Solar e Ingeniería Eléctrica. Valores de referencia en pesos colombianos (COP).")
