@@ -11,30 +11,37 @@ st.set_page_config(
     layout="wide"
 )
 
-# --- FUNCIÓN PARA GENERAR EL PDF PROFESIONAL (APU COMPRIMIDO) ---
-def generar_pdf(cliente, ciudad, tipo_sistema, potencia_kwp, rubros, total_cop, notas_extra, vigencia_dias=15):
+# Datos de contacto fijos
+TELEFONO_WSP = "3152302347"
+CORREO_CONTACTO = "gyoga44@gmail.com"
+
+# --- FUNCIÓN 1: PDF COMERCIAL PARA EL CLIENTE (APU COMPRIMIDO) ---
+def generar_pdf_cliente(cliente, ciudad, tipo_sistema, potencia_kwp, tipo_techo, rubros, total_cop, notas_extra, vigencia_dias=15):
     pdf = FPDF()
     pdf.set_auto_page_break(auto=True, margin=15)
     pdf.add_page()
 
-    # Encabezado con franja azul oscuro profesional
+    # Encabezado azul oscuro profesional
     pdf.set_fill_color(15, 44, 89)
-    pdf.rect(0, 0, 210, 34, "F")
+    pdf.rect(0, 0, 210, 36, "F")
     pdf.set_text_color(255, 255, 255)
     pdf.set_font("Helvetica", "B", 20)
-    pdf.set_xy(14, 8)
-    pdf.cell(0, 10, "GigaSolectric", ln=True)
-    pdf.set_font("Helvetica", "", 10)
-    pdf.set_xy(14, 19)
-    pdf.cell(0, 6, "Ingenieria Electrica y Soluciones en Energia Solar Fotovoltaica", ln=True)
+    pdf.set_xy(14, 7)
+    pdf.cell(0, 9, "GigaSolectric", ln=True)
+    pdf.set_font("Helvetica", "", 9.5)
+    pdf.set_xy(14, 17)
+    pdf.cell(0, 5, "Ingenieria Electrica y Soluciones en Energia Solar Fotovoltaica", ln=True)
+    pdf.set_font("Helvetica", "", 8.5)
+    pdf.set_xy(14, 24)
+    pdf.cell(0, 5, f"Tel / WhatsApp: {TELEFONO_WSP}  |  Correo: {CORREO_CONTACTO}", ln=True)
 
     # Fecha y referencia en la esquina derecha
     fecha_hoy = datetime.now().strftime("%d/%m/%Y")
     nro_cot = datetime.now().strftime("GS-%Y%m%d-%H%M")
     pdf.set_font("Helvetica", "B", 9)
-    pdf.set_xy(135, 10)
+    pdf.set_xy(135, 9)
     pdf.cell(60, 5, f"COTIZACION Nro: {nro_cot}", align="R", ln=True)
-    pdf.set_font("Helvetica", "", 9)
+    pdf.set_font("Helvetica", "", 8.5)
     pdf.set_xy(135, 16)
     pdf.cell(60, 5, f"Fecha: {fecha_hoy}", align="R", ln=True)
     pdf.set_xy(135, 22)
@@ -42,31 +49,32 @@ def generar_pdf(cliente, ciudad, tipo_sistema, potencia_kwp, rubros, total_cop, 
 
     # Datos del cliente y proyecto
     pdf.set_text_color(30, 30, 30)
-    pdf.set_xy(14, 42)
+    pdf.set_xy(14, 44)
     pdf.set_font("Helvetica", "B", 11)
     pdf.cell(0, 7, "1. DATOS DEL PROYECTO", ln=True)
     pdf.set_draw_color(200, 200, 200)
-    pdf.line(14, 49, 196, 49)
+    pdf.line(14, 51, 196, 51)
 
-    pdf.set_font("Helvetica", "", 10)
-    pdf.set_xy(14, 52)
+    pdf.set_font("Helvetica", "", 9.5)
+    pdf.set_xy(14, 54)
     cliente_txt = cliente if cliente.strip() else "Cliente Particular / Por definir"
     ciudad_txt = ciudad if ciudad.strip() else "Santander, Colombia"
     pdf.cell(95, 6, f"Cliente: {cliente_txt}", ln=False)
     pdf.cell(85, 6, f"Ubicacion: {ciudad_txt}", ln=True)
     pdf.set_x(14)
-    pdf.cell(95, 6, f"Tipo de Sistema: {tipo_sistema}", ln=False)
+    pdf.cell(95, 6, f"Sistema: {tipo_sistema}", ln=False)
     pdf.cell(85, 6, f"Capacidad Estimada: {potencia_kwp:.2f} kWp", ln=True)
+    pdf.set_x(14)
+    pdf.cell(180, 6, f"Tipo de cubierta / instalacion: {tipo_techo}", ln=True)
 
-    # Tabla APU comprimido (sin cantidades ni precios unitarios de proveedor)
-    pdf.ln(6)
+    # Tabla APU comprimido
+    pdf.ln(5)
     pdf.set_x(14)
     pdf.set_font("Helvetica", "B", 11)
     pdf.cell(0, 7, "2. RESUMEN DE INVERSION (LLAVE EN MANO)", ln=True)
     pdf.line(14, pdf.get_y(), 196, pdf.get_y())
     pdf.ln(3)
 
-    # Encabezado tabla
     pdf.set_fill_color(232, 238, 245)
     pdf.set_text_color(15, 44, 89)
     pdf.set_font("Helvetica", "B", 9.5)
@@ -74,14 +82,13 @@ def generar_pdf(cliente, ciudad, tipo_sistema, potencia_kwp, rubros, total_cop, 
     pdf.cell(132, 9, "  Concepto / Alcance Tecnico", border=1, fill=True)
     pdf.cell(50, 9, "Valor Global (COP)  ", border=1, align="R", fill=True, ln=True)
 
-    # Filas de rubros
     pdf.set_text_color(40, 40, 40)
-    pdf.set_font("Helvetica", "", 9.2)
+    pdf.set_font("Helvetica", "", 9.1)
     for concepto, valor in rubros:
         x_ini = 14
         y_ini = pdf.get_y()
         pdf.set_xy(x_ini, y_ini)
-        pdf.multi_cell(132, 7, f"  {concepto}", border=1)
+        pdf.multi_cell(132, 6.8, f"  {concepto}", border=1)
         y_fin = pdf.get_y()
         alto_fila = y_fin - y_ini
         pdf.set_xy(x_ini + 132, y_ini)
@@ -109,7 +116,6 @@ def generar_pdf(cliente, ciudad, tipo_sistema, potencia_kwp, rubros, total_cop, 
         pdf.set_x(14)
         pdf.multi_cell(182, 5.5, f"- {nota}")
 
-    # Condiciones generales
     pdf.ln(4)
     pdf.set_x(14)
     pdf.set_font("Helvetica", "B", 9.5)
@@ -118,49 +124,153 @@ def generar_pdf(cliente, ciudad, tipo_sistema, potencia_kwp, rubros, total_cop, 
     pdf.set_x(14)
     pdf.multi_cell(182, 5.5, "50% anticipo para inicio y adquisicion de equipos principales, 40% al avance de montaje mecanico y electrico, y 10% contra entrega y puesta en marcha. Precios sujetos a visita tecnica final y TRM vigente.")
 
-    # Pie de página
+    # Pie de página con contacto
     pdf.set_y(-22)
     pdf.set_draw_color(200, 200, 200)
     pdf.line(14, pdf.get_y(), 196, pdf.get_y())
     pdf.set_font("Helvetica", "I", 8)
     pdf.set_text_color(100, 100, 100)
-    pdf.cell(0, 6, "GigaSolectric - Soluciones en Energia Solar e Ingenieria Electrica | Documento informativo de cotizacion.", align="C", ln=True)
+    pdf.cell(0, 6, f"GigaSolectric  |  WhatsApp: {TELEFONO_WSP}  |  {CORREO_CONTACTO}", align="C", ln=True)
+
+    return bytes(pdf.output())
+
+
+# --- FUNCIÓN 2: PDF INTERNO (PLAN DE ACTIVIDADES E INSTALACIÓN) ---
+def generar_pdf_interno(cliente, ciudad, tipo_sistema, potencia_kwp, num_paneles, potencia_panel_w, tipo_techo, etapa_neg, total_cop):
+    pdf = FPDF()
+    pdf.set_auto_page_break(auto=True, margin=15)
+    pdf.add_page()
+
+    # Encabezado interno (franja verde oscuro para diferenciarlo del comercial)
+    pdf.set_fill_color(24, 90, 60)
+    pdf.rect(0, 0, 210, 30, "F")
+    pdf.set_text_color(255, 255, 255)
+    pdf.set_font("Helvetica", "B", 16)
+    pdf.set_xy(14, 7)
+    pdf.cell(0, 8, "GigaSolectric - DOCUMENTO INTERNO DE OBRA", ln=True)
+    pdf.set_font("Helvetica", "", 9.5)
+    pdf.set_xy(14, 17)
+    pdf.cell(0, 6, f"Plan de Actividades e Instalacion  |  Etapa actual: {etapa_neg}", ln=True)
+
+    pdf.set_text_color(30, 30, 30)
+    pdf.set_xy(14, 36)
+    pdf.set_font("Helvetica", "B", 10.5)
+    pdf.cell(0, 7, "RESUMEN TECNICO DEL PROYECTO (USO INTERNO)", ln=True)
+    pdf.line(14, 43, 196, 43)
+    pdf.set_font("Helvetica", "", 9.5)
+    pdf.set_xy(14, 46)
+    pdf.cell(95, 6, f"Cliente: {cliente if cliente.strip() else 'Por definir'}", ln=False)
+    pdf.cell(85, 6, f"Ubicacion: {ciudad if ciudad.strip() else 'Santander'}", ln=True)
+    pdf.set_x(14)
+    pdf.cell(95, 6, f"Sistema: {tipo_sistema}", ln=False)
+    pdf.cell(85, 6, f"Arreglo: {num_paneles} paneles x {potencia_panel_w}W ({potencia_kwp:.2f} kWp)", ln=True)
+    pdf.set_x(14)
+    pdf.cell(95, 6, f"Cubierta: {tipo_techo}", ln=False)
+    pdf.cell(85, 6, f"Presupuesto venta: ${total_cop:,.0f} COP", ln=True)
+
+    # Fases de trabajo detalladas
+    pdf.ln(5)
+    pdf.set_x(14)
+    pdf.set_font("Helvetica", "B", 10.5)
+    pdf.cell(0, 7, "LISTA DE ACTIVIDADES POR FASE DE EJECUCION", ln=True)
+    pdf.line(14, pdf.get_y(), 196, pdf.get_y())
+    pdf.ln(2)
+
+    fases = [
+        ("FASE 1: Visita Tecnica y Diseno", [
+            "[ ] Confirmar sombras en techo, orientacion (sur/optimizada) e inclinacion.",
+            "[ ] Inspeccionar estado de tejas/placa y estructura portante (correas/madera).",
+            "[ ] Verificar tablero electrico existente, calibre de acometida y sistema puesta a tierra.",
+            "[ ] Medir distancias reales de ruta DC (paneles a inversor) y ruta AC (inversor a tablero).",
+            "[ ] Confirmar recepcion de anticipo (50%) antes de ordenar equipos."
+        ]),
+        ("FASE 2: Compras, Logistica y Alistamiento", [
+            f"[ ] Adquirir {num_paneles} paneles de {potencia_panel_w}W, inversor y protecciones DC/AC.",
+            "[ ] Comprar estructura compatible con cubierta: " + tipo_techo + ".",
+            "[ ] Alistamiento de consumibles: conectores MC4, cable FV 4/6mm2, tubería EMT/PVC, Sikaflex.",
+            "[ ] Verificar EPP completos para trabajo seguro en alturas (arnes, eslinga, casco, linea de vida)."
+        ]),
+        ("FASE 3: Montaje Mecanico y Cableado", [
+            "[ ] Trazar y fijar anclajes garantizando impermeabilizacion (empaques EPDM / sellador).",
+            "[ ] Nivelar rieles de aluminio, fijar paneles con grampas intermedias/finales y aterrizar marcos.",
+            "[ ] Canalizar cableado solar DC hasta el sitio del inversor (fresco y ventilado).",
+            "[ ] Instalar tablero de protecciones DC (fusibles, breaker DC, DPS) y tablero AC.",
+            "[ ] Instalar y conectar inversor (y banco de baterias si aplica Off-Grid)."
+        ]),
+        ("FASE 4: Pruebas, Puesta en Marcha y Cierre", [
+            "[ ] Medir voltaje de circuito abierto (Voc) y polaridad de cada string antes de energizar.",
+            "[ ] Configurar parametros de red/bateria y vincular monitoreo por app/Wi-Fi.",
+            "[ ] Entregar al cliente manual basico de operacion y limpieza de paneles.",
+            "[ ] Firmar acta de entrega y recibir saldo final (10%)."
+        ])
+    ]
+
+    if "On-Grid" in tipo_sistema:
+        fases.append(("FASE 5: Tramite ESSA y Certificacion RETIE", [
+            "[ ] Radicar solicitud de disponibilidad y conexion en plataforma ESSA.",
+            "[ ] Recopilar certificados de conformidad de producto RETIE de paneles e inversor.",
+            "[ ] Coordinar inspeccion RETIE con organismo acreditado y cerrar hallazgos si existen.",
+            "[ ] Gestionar instalacion de medidor bidireccional y contrato AGPE."
+        ]))
+
+    pdf.set_font("Helvetica", "", 9)
+    for titulo_fase, tareas in fases:
+        pdf.ln(2)
+        pdf.set_x(14)
+        pdf.set_fill_color(235, 243, 238)
+        pdf.set_font("Helvetica", "B", 9.5)
+        pdf.cell(182, 7, f"  {titulo_fase}", fill=True, ln=True)
+        pdf.set_font("Helvetica", "", 8.8)
+        for t in tareas:
+            pdf.set_x(16)
+            pdf.multi_cell(178, 5, t)
+
+    pdf.set_y(-18)
+    pdf.set_font("Helvetica", "I", 8)
+    pdf.set_text_color(100, 100, 100)
+    pdf.cell(0, 6, f"Documento de uso interno - GigaSolectric ({TELEFONO_WSP} | {CORREO_CONTACTO})", align="C", ln=True)
 
     return bytes(pdf.output())
 
 
 # --- ENCABEZADO / MARCA ---
 st.title("☀️ GigaSolectric")
-st.markdown("### Cotizador de Sistemas Solares Fotovoltaicos")
-st.markdown("Dimensionamiento rápido, comparativa **On-Grid (ESSA)** / **Off-Grid** y exportación de **Cotización PDF**.")
+st.markdown(f"### Cotizador de Sistemas Solares Fotovoltaicos  |  📱 {TELEFONO_WSP}  |  ✉️ {CORREO_CONTACTO}")
+st.markdown("Dimensionamiento realista, ajuste por tipo de cubierta, **PDF para Cliente** y **PDF Interno de Instalación**.")
 st.divider()
 
 # --- BARRA LATERAL: CONFIGURACIÓN DE PRECIOS UNITARIOS (COP) ---
 st.sidebar.markdown("## ⚡ GigaSolectric")
 st.sidebar.header("⚙️ Ajuste de Precios (COP)")
-st.sidebar.markdown("Modifica estos valores si tus proveedores cambian de precio:")
+st.sidebar.caption("Estos son valores de venta unitarios (incluyen tu margen). Ajústalos según tus proveedores:")
 
-precio_watt_panel = st.sidebar.number_input("Precio por Wp (Paneles)", value=1600, step=100)
-potencia_panel_w = st.sidebar.selectbox("Potencia comercial del panel (W)", [450, 500, 550, 580, 600], index=2)
-precio_watt_inversor_ongrid = st.sidebar.number_input("Inversor On-Grid ($/W)", value=1200, step=100)
-precio_watt_inversor_offgrid = st.sidebar.number_input("Inversor Híbrido/Off-Grid ($/W)", value=1800, step=100)
-precio_bos_por_wp = st.sidebar.number_input("Estructuras, cables y protecciones ($/Wp)", value=900, step=100)
-precio_mano_obra_por_wp = st.sidebar.number_input("Mano de obra e ingeniería ($/Wp)", value=850, step=50)
-costo_tramite_essa_retie = st.sidebar.number_input("Trámites ESSA + Certificación RETIE ($)", value=3500000, step=200000)
+precio_watt_panel = st.sidebar.number_input("Precio por Wp (Paneles)", value=1450, step=50, help="Ejemplo: Panel 580W vendido a ~$840.000")
+potencia_panel_w = st.sidebar.selectbox("Potencia comercial del panel (W)", [450, 500, 550, 580, 600], index=3)
+precio_watt_inversor_ongrid = st.sidebar.number_input("Inversor On-Grid ($/W)", value=1100, step=50, help="Inversor string conectado a red")
+precio_watt_inversor_offgrid = st.sidebar.number_input("Inversor Híbrido/Off-Grid ($/W)", value=1600, step=50, help="Inversor con MPPT y cargador de baterías")
+precio_bos_base_por_wp = st.sidebar.number_input("Estructuras/cables base ($/Wp)", value=750, step=50, help="Base para teja metálica/eternit + protecciones DC/AC")
+precio_mano_obra_por_wp = st.sidebar.number_input("Mano de obra e ingeniería ($/Wp)", value=850, step=50, help="Tu tiempo, ayudantes, fletes y herramienta")
+costo_tramite_essa_retie = st.sidebar.number_input("Trámites ESSA + RETIE ($)", value=3500000, step=200000, help="Costo fijo para legalización On-Grid")
 
 st.sidebar.divider()
-st.sidebar.subheader("🔋 Costos de Baterías (por kWh nominal)")
-costo_kwh_plomo = st.sidebar.number_input("Plomo-Ácido ($/kWh)", value=900000, step=50000)
-costo_kwh_gel = st.sidebar.number_input("GEL / AGM ($/kWh)", value=1350000, step=50000)
-costo_kwh_litio = st.sidebar.number_input("Litio LiFePO4 ($/kWh)", value=1850000, step=50000)
+st.sidebar.subheader("🔋 Baterías (COP por kWh nominal)")
+st.sidebar.caption("Valores de referencia reales en Colombia:")
+costo_kwh_plomo = st.sidebar.number_input("Plomo-Ácido ($/kWh)", value=750000, step=50000)
+costo_kwh_gel = st.sidebar.number_input("GEL / AGM ($/kWh)", value=900000, step=50000)
+costo_kwh_litio = st.sidebar.number_input("Litio LiFePO4 ($/kWh)", value=1250000, step=50000)
 
-# --- PANEL DE ENTRADA: DATOS DEL CLIENTE ---
-st.subheader("1. Datos del Cliente y Proyecto")
-c_cli1, c_cli2 = st.columns(2)
+# --- PANEL DE ENTRADA: DATOS DEL CLIENTE Y PROYECTO ---
+st.subheader("1. Datos del Cliente y Tipo de Instalación")
+c_cli1, c_cli2, c_cli3 = st.columns(3)
 with c_cli1:
-    nombre_cliente = st.text_input("Nombre del cliente o empresa (para el PDF)", placeholder="Ej: Juan Perez / Finca El Paraiso")
+    nombre_cliente = st.text_input("Nombre del cliente o empresa", placeholder="Ej: Juan Perez / Finca El Paraiso")
 with c_cli2:
     ciudad_cliente = st.text_input("Ciudad / Municipio", value="Piedecuesta, Santander")
+with c_cli3:
+    etapa_negociacion = st.selectbox(
+        "Etapa de la negociación (para PDF interno)",
+        ["1. Precotización / Primer contacto", "2. Visita técnica confirmada", "3. Anticipo recibido / Compras", "4. En instalación / Cierre"]
+    )
 
 col1, col2, col3 = st.columns(3)
 with col1:
@@ -168,20 +278,24 @@ with col1:
         "Tipo de Sistema",
         ["On-Grid (Conectado a Red - ESSA)", "Off-Grid (Aislado con Baterías)"]
     )
-
 with col2:
+    opciones_techo = {
+        "Teja metálica / Zinc (Base)": 0,
+        "Teja Eternit / Fibrocemento (+$120/Wp)": 120,
+        "Teja de barro / Española (+$350/Wp)": 350,
+        "Placa / Concreto plano (+$450/Wp)": 450
+    }
+    tipo_techo = st.selectbox("Tipo de cubierta / techo", list(opciones_techo.keys()))
+    sobrecosto_techo_wp = opciones_techo[tipo_techo]
+with col3:
     hsp = st.number_input(
         "Hora Solar Pico (HSP kWh/m²/día)",
         min_value=2.5, max_value=6.5, value=4.6, step=0.1,
-        help="Santander / Bucaramanga / Piedecuesta suele estar entre 4.5 y 4.8"
+        help="Santander / Bucaramanga / Piedecuesta: 4.5 a 4.8"
     )
+    pr = st.slider("Factor de Rendimiento / Pérdidas (PR)", 0.65, 0.90, 0.80, 0.01)
 
-with col3:
-    pr = st.slider(
-        "Factor de Rendimiento / Pérdidas (PR)",
-        min_value=0.65, max_value=0.90, value=0.80, step=0.01,
-        help="Pérdidas por temperatura, cableado, inversor y suciedad."
-    )
+precio_bos_total_wp = precio_bos_base_por_wp + sobrecosto_techo_wp
 
 st.divider()
 
@@ -203,11 +317,10 @@ if "On-Grid" in tipo_sistema:
     # Cálculos económicos
     costo_paneles = potencia_real_wp * precio_watt_panel
     costo_inversor = potencia_real_wp * precio_watt_inversor_ongrid
-    costo_bos = potencia_real_wp * precio_bos_por_wp
+    costo_bos = potencia_real_wp * precio_bos_total_wp
     costo_mano_obra = potencia_real_wp * precio_mano_obra_por_wp
     total_ongrid = costo_paneles + costo_inversor + costo_bos + costo_mano_obra + costo_tramite_essa_retie
 
-    # Resultados principales (uso interno tuyo)
     st.subheader("3. Resumen Técnico y Presupuesto (Vista Interna)")
     m1, m2, m3, m4 = st.columns(4)
     m1.metric("Potencia Instalada", f"{potencia_real_kwp:.2f} kWp")
@@ -215,12 +328,11 @@ if "On-Grid" in tipo_sistema:
     m3.metric("Generación Estimada", f"{potencia_real_kwp * hsp * pr * 30:.0f} kWh/mes")
     m4.metric("INVERSIÓN TOTAL", f"${total_ongrid:,.0f} COP")
 
-    # Tabla de desglose
     df_ongrid = pd.DataFrame({
         "Ítem / Concepto": [
             f"Paneles Solares ({num_paneles} x {potencia_panel_w}W)",
             f"Inversor On-Grid ({potencia_real_kwp:.2f} kW)",
-            "Estructuras, Cableado DC/AC y Protecciones (BOP)",
+            f"Estructuras ({tipo_techo.split('(')[0].strip()}), Cableado y Protecciones",
             "Mano de Obra, Montaje e Ingeniería",
             "Trámites de Legalización ESSA y Certificación RETIE"
         ],
@@ -234,12 +346,13 @@ if "On-Grid" in tipo_sistema:
     })
     st.table(df_ongrid)
 
-    # Botón para generar y descargar PDF (APU comprimido sin cantidades de paneles)
-    st.subheader("4. Exportar Cotización en PDF para el Cliente")
+    st.subheader("4. Descargar Documentos PDF")
+    b1, b2 = st.columns(2)
+
     rubros_pdf_ongrid = [
         ("Suministro de subsistema de generacion solar fotovoltaica (paneles de alta eficiencia)", costo_paneles),
         ("Suministro de subsistema de inversion y monitoreo inteligente conectado a red", costo_inversor),
-        ("Infraestructura de montaje, estructura en aluminio anodizado, cableado DC/AC y protecciones electricas", costo_bos),
+        ("Infraestructura de montaje, estructura en aluminio anodizado, cableado DC/AC y protecciones", costo_bos),
         ("Ingenieria de detalle, instalacion mecanica, conexionado electrico y puesta en marcha", costo_mano_obra),
         ("Gestion de tramites ante ESSA, medicion bidireccional y certificacion RETIE", costo_tramite_essa_retie)
     ]
@@ -248,33 +361,24 @@ if "On-Grid" in tipo_sistema:
         "Equipos con certificacion de conformidad RETIE exigida por la Electrificadora de Santander (ESSA).",
         "Incluye acompanamiento en solicitud de factibilidad, inspeccion RETIE y cambio a medidor bidireccional."
     ]
-    pdf_bytes = generar_pdf(
-        cliente=nombre_cliente,
-        ciudad=ciudad_cliente,
-        tipo_sistema="On-Grid (Conectado a Red - ESSA)",
-        potencia_kwp=potencia_real_kwp,
-        rubros=rubros_pdf_ongrid,
-        total_cop=total_ongrid,
-        notas_extra=notas_ongrid
-    )
-    st.download_button(
-        label="📄 Descargar Cotización PDF (APU Comprimido)",
-        data=pdf_bytes,
-        file_name=f"Cotizacion_GigaSolectric_OnGrid_{potencia_real_kwp:.2f}kWp.pdf",
-        mime="application/pdf",
-        use_container_width=True
-    )
-
-    # Checklist ESSA
-    st.subheader("5. Checklist de Legalización y Certificación (ESSA - Santander)")
-    with st.expander("📋 Ver paso a paso obligatorio ante la ESSA", expanded=True):
-        st.checkbox("1. Verificar factura al día y capacidad del transformador / punto de conexión.")
-        st.checkbox("2. Radicar solicitud de disponibilidad y factibilidad en la plataforma de ESSA.")
-        st.checkbox("3. Elaborar diseño eléctrico, memorias de cálculo y diagramas unifilares bajo RETIE.")
-        st.checkbox("4. Instalar equipos con certificado de conformidad RETIE (inversor anti-isla y paneles).")
-        st.checkbox("5. Realizar inspección y obtener Dictamen de Inspección RETIE por ente acreditado.")
-        st.checkbox("6. Firmar contrato de conexión / autogeneración a pequeña escala (AGPE) con ESSA.")
-        st.checkbox("7. Solicitar e instalar medidor bidireccional y puesta en servicio oficial.")
+    with b1:
+        pdf_cli = generar_pdf_cliente(nombre_cliente, ciudad_cliente, "On-Grid (Conectado a Red - ESSA)", potencia_real_kwp, tipo_techo.split('(')[0].strip(), rubros_pdf_ongrid, total_ongrid, notas_ongrid)
+        st.download_button(
+            label="📄 Descargar Cotización PDF (Para Cliente)",
+            data=pdf_cli,
+            file_name=f"Cotizacion_GigaSolectric_OnGrid_{potencia_real_kwp:.2f}kWp.pdf",
+            mime="application/pdf",
+            use_container_width=True
+        )
+    with b2:
+        pdf_int = generar_pdf_interno(nombre_cliente, ciudad_cliente, "On-Grid (ESSA)", potencia_real_kwp, num_paneles, potencia_panel_w, tipo_techo.split('(')[0].strip(), etapa_negociacion, total_ongrid)
+        st.download_button(
+            label="🛠️ Descargar Plan de Instalación PDF (Uso Interno)",
+            data=pdf_int,
+            file_name=f"Plan_Obra_GigaSolectric_OnGrid_{potencia_real_kwp:.2f}kWp.pdf",
+            mime="application/pdf",
+            use_container_width=True
+        )
 
 # ==============================================================================
 # MÓDULO 2: OFF-GRID (AISLADO CON 3 OPCIONES DE BATERÍAS)
@@ -283,9 +387,9 @@ else:
     st.subheader("2. Necesidad Energética (Off-Grid)")
     c1, c2, c3 = st.columns(3)
     with c1:
-        consumo_dia_kwh = st.number_input("Consumo diario estimado (kWh/día)", min_value=0.5, value=5.0, step=0.5)
+        consumo_dia_kwh = st.number_input("Consumo diario estimado (kWh/día)", min_value=0.5, value=4.5, step=0.5)
     with c2:
-        dias_autonomia = st.number_input("Días de autonomía sin sol", min_value=1, max_value=5, value=2, step=1)
+        dias_autonomia = st.number_input("Días de autonomía sin sol", min_value=1, max_value=3, value=1, step=1, help="Recomendado: 1 día para no disparar el costo en baterías.")
     with c3:
         voltaje_sistema = st.selectbox("Voltaje del banco de baterías (V)", [12, 24, 48], index=2)
 
@@ -298,21 +402,20 @@ else:
     # Costos base sin baterías
     costo_paneles = potencia_real_wp * precio_watt_panel
     costo_inversor = potencia_real_wp * precio_watt_inversor_offgrid
-    costo_bos = potencia_real_wp * precio_bos_por_wp
+    costo_bos = potencia_real_wp * precio_bos_total_wp
     costo_mano_obra = potencia_real_wp * precio_mano_obra_por_wp
     subtotal_sin_baterias = costo_paneles + costo_inversor + costo_bos + costo_mano_obra
 
-    # Cálculo de 3 opciones de baterías según DOD (Profundidad de Descarga)
+    # Cálculo de 3 opciones de baterías según DOD
     energia_almacenar_kwh = consumo_dia_kwh * dias_autonomia
-
     opciones = [
-        {"Nombre": "Opción 1: Económica (Plomo-Ácido)", "DOD": 0.50, "Costo_kWh": costo_kwh_plomo, "Vida": "2 - 3 años", "Mantenimiento": "Requiere revisión de agua"},
+        {"Nombre": "Opción 1: Económica (Plomo-Ácido)", "DOD": 0.50, "Costo_kWh": costo_kwh_plomo, "Vida": "2 - 3 años", "Mantenimiento": "Revisión de agua"},
         {"Nombre": "Opción 2: Intermedia (GEL / AGM)", "DOD": 0.65, "Costo_kWh": costo_kwh_gel, "Vida": "4 - 5 años", "Mantenimiento": "Libre de mantenimiento"},
         {"Nombre": "Opción 3: Recomendada (Litio LiFePO4)", "DOD": 0.85, "Costo_kWh": costo_kwh_litio, "Vida": "10+ años", "Mantenimiento": "Libre / BMS integrado"}
     ]
 
     st.subheader("3. Comparativa de Presupuestos Off-Grid")
-    st.info(f"**Generación común para las 3 opciones:** {num_paneles} paneles de {potencia_panel_w} W ({potencia_real_kwp:.2f} kWp) | Costo base equipos e instalación (sin baterías): **${subtotal_sin_baterias:,.0f} COP**")
+    st.info(f"**Generación común:** {num_paneles} paneles de {potencia_panel_w} W ({potencia_real_kwp:.2f} kWp) | Base sin baterías (incluye techo *{tipo_techo.split('(')[0].strip()}*): **${subtotal_sin_baterias:,.0f} COP**")
 
     filas_comparativa = []
     cols = st.columns(3)
@@ -345,23 +448,18 @@ else:
         filas_comparativa.append({
             "Opción": op["Nombre"],
             "Capacidad Nominal": f"{kwh_nominal:.1f} kWh ({ah_requeridos:.0f} Ah @ {voltaje_sistema}V)",
-            "DOD Usado": f"{int(op['DOD']*100)}%",
-            "Costo Baterías (COP)": f"${costo_baterias:,.0f}",
-            "TOTAL PROYECTO (COP)": f"${total_proyecto:,.0f}"
+            "DOD": f"{int(op['DOD']*100)}%",
+            "Costo Baterías": f"${costo_baterias:,.0f}",
+            "TOTAL PROYECTO": f"${total_proyecto:,.0f}"
         })
 
     st.divider()
-    st.subheader("4. Tabla Resumen para el Cliente")
+    st.subheader("4. Tabla Resumen y Descarga de PDFs")
     st.table(pd.DataFrame(filas_comparativa))
 
-    # Botón para descargar PDF de la opción que elijas
-    st.subheader("5. Exportar Cotización PDF para el Cliente")
-    opcion_elegida = st.selectbox(
-        "Elige qué opción de batería quieres incluir en el PDF:",
-        list(datos_opciones_pdf.keys()),
-        index=2
-    )
+    opcion_elegida = st.selectbox("Elige qué opción de batería incluir en el PDF:", list(datos_opciones_pdf.keys()), index=2)
     sel = datos_opciones_pdf[opcion_elegida]
+
     rubros_pdf_offgrid = [
         ("Suministro de subsistema de generacion solar fotovoltaica (paneles de alta eficiencia)", costo_paneles),
         ("Suministro de inversor-cargador / hibrido para operacion aislada", costo_inversor),
@@ -370,27 +468,30 @@ else:
         ("Ingenieria de detalle, instalacion, configuracion de sistema y puesta en marcha", costo_mano_obra)
     ]
     notas_offgrid = [
-        f"Sistema autonomo dimensionado para {consumo_dia_kwh:.1f} kWh/dia con {dias_autonomia} dia(s) de autonomia sin sol.",
-        f"Tecnologia de almacenamiento seleccionada: {opcion_elegida} (vida util estimada: {sel['vida']}).",
+        f"Sistema autonomo dimensionado para {consumo_dia_kwh:.1f} kWh/dia con {dias_autonomia} dia(s) de autonomia.",
+        f"Tecnologia de almacenamiento: {opcion_elegida} (vida util estimada: {sel['vida']}).",
         f"Mantenimiento del banco de baterias: {sel['mantenimiento']}."
     ]
-    pdf_bytes_off = generar_pdf(
-        cliente=nombre_cliente,
-        ciudad=ciudad_cliente,
-        tipo_sistema="Off-Grid (Sistema Aislado con Baterias)",
-        potencia_kwp=potencia_real_kwp,
-        rubros=rubros_pdf_offgrid,
-        total_cop=sel["total"],
-        notas_extra=notas_offgrid
-    )
-    st.download_button(
-        label=f"📄 Descargar Cotización PDF — {opcion_elegida.split(':')[0]}",
-        data=pdf_bytes_off,
-        file_name=f"Cotizacion_GigaSolectric_OffGrid_{potencia_real_kwp:.2f}kWp.pdf",
-        mime="application/pdf",
-        use_container_width=True
-    )
 
-# --- PIE DE PÁGINA ---
+    b1, b2 = st.columns(2)
+    with b1:
+        pdf_cli_off = generar_pdf_cliente(nombre_cliente, ciudad_cliente, "Off-Grid (Aislado con Baterias)", potencia_real_kwp, tipo_techo.split('(')[0].strip(), rubros_pdf_offgrid, sel["total"], notas_offgrid)
+        st.download_button(
+            label=f"📄 Descargar Cotización PDF ({opcion_elegida.split(':')[0]})",
+            data=pdf_cli_off,
+            file_name=f"Cotizacion_GigaSolectric_OffGrid_{potencia_real_kwp:.2f}kWp.pdf",
+            mime="application/pdf",
+            use_container_width=True
+        )
+    with b2:
+        pdf_int_off = generar_pdf_interno(nombre_cliente, ciudad_cliente, "Off-Grid", potencia_real_kwp, num_paneles, potencia_panel_w, tipo_techo.split('(')[0].strip(), etapa_negociacion, sel["total"])
+        st.download_button(
+            label="🛠️ Descargar Plan de Instalación PDF (Uso Interno)",
+            data=pdf_int_off,
+            file_name=f"Plan_Obra_GigaSolectric_OffGrid_{potencia_real_kwp:.2f}kWp.pdf",
+            mime="application/pdf",
+            use_container_width=True
+        )
+
 st.divider()
-st.caption("© GigaSolectric — Soluciones en Energía Solar e Ingeniería Eléctrica. Valores de referencia en pesos colombianos (COP).")
+st.caption(f"© GigaSolectric — Ingeniería Eléctrica y Energía Solar | WhatsApp: {TELEFONO_WSP} | {CORREO_CONTACTO}")
